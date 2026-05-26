@@ -54,7 +54,7 @@ jobs:
               -H "Circle-Token: $CIRCLECI_TOKEN" \
               -H "Content-Type: application/json" \
               -d '{
-                "project-slug": "gh/'"$CIRCLE_PROJECT_USERNAME"'/'"$CIRCLE_PROJECT_REPONAME"'",
+                "project-slug": "github/SidhanathVerekar-sys/testingCircleciDora",
                 "type":         "incident",
                 "incident_id":  "failed-deploy-'"$CIRCLE_SHA1"'",
                 "started-at":   "'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'",
@@ -72,7 +72,7 @@ jobs:
               -H "Circle-Token: $CIRCLECI_TOKEN" \
               -H "Content-Type: application/json" \
               -d '{
-                "project-slug": "gh/'"$CIRCLE_PROJECT_USERNAME"'/'"$CIRCLE_PROJECT_REPONAME"'",
+                "project-slug": "github/SidhanathVerekar-sys/testingCircleciDora",
                 "type":         "incident",
                 "incident_id":  "failed-deploy-'"$LAST_FAILED_SHA"'",
                 "started-at":   "'"$INCIDENT_STARTED_AT"'",
@@ -102,8 +102,8 @@ workflows:
 
       - open-incident:
           requires: [deploy]
-          when: on_fail        # fires when deploy fails → opens incident
+          when: on_fail
 
       - resolve-incident:
           requires: [deploy]
-          when: on_success     # fires when deploy succeeds → closes incident
+          when: on_success
