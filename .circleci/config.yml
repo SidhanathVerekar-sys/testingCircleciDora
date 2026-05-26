@@ -43,12 +43,9 @@ jobs:
           name: Deploy Stage
           command: echo "Deploying application..."
 
-  open-incident:
-    docker:
-      - image: cimg/base:stable
-    steps:
       - run:
           name: Open Incident (Deploy Failed)
+          when: on_fail                          # ← when goes inside the job step
           command: |
             curl -X POST https://circleci.com/api/v2/insights/events \
               -H "Circle-Token: $CIRCLECI_TOKEN" \
@@ -61,12 +58,9 @@ jobs:
                 "ended-at":     null
               }'
 
-  resolve-incident:
-    docker:
-      - image: cimg/base:stable
-    steps:
       - run:
           name: Resolve Incident (Deploy Recovered)
+          when: on_success                       # ← when goes inside the job step
           command: |
             curl -X POST https://circleci.com/api/v2/insights/events \
               -H "Circle-Token: $CIRCLECI_TOKEN" \
@@ -74,8 +68,8 @@ jobs:
               -d '{
                 "project-slug": "github/SidhanathVerekar-sys/testingCircleciDora",
                 "type":         "incident",
-                "incident_id":  "failed-deploy-'"$LAST_FAILED_SHA"'",
-                "started-at":   "'"$INCIDENT_STARTED_AT"'",
+                "incident_id":  "failed-deploy-'"$CIRCLE_SHA1"'",
+                "started-at":   "'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'",
                 "ended-at":     "'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'"
               }'
 
@@ -98,12 +92,4 @@ workflows:
           requires: [integration-tests]
 
       - deploy:
-          requires: [security-scan]
-
-      - open-incident:
-          requires: [deploy]
-          when: on_fail
-
-      - resolve-incident:
-          requires: [deploy]
-          when: on_success
+          requires: [security-scan]             # ← no separate incident jobs needed
